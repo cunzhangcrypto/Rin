@@ -129,6 +129,7 @@ export function Padding({ children, className, mode = 'both', showRightAds = fal
         <AdSlot slot="left" />
         <AdSlot slot="left_bottom" />
         <ToolsCard tools={dailyTools} />
+        <AdSlot slot="left_tools" />
       </div>
     );
   }
