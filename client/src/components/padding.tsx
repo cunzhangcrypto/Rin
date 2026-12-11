@@ -115,6 +115,7 @@ export function Padding({ children, className, mode = 'both', showRightAds = fal
         <ProfileCard />
         <AdSlot slot="left" />
         <AdSlot slot="left_bottom" />
+        <AdSlot slot="left_tools" />
         {/* 移动端补充右侧广告位：排在左侧广告位之后 */}
         {showRightAds && <AdSlot slot="right_top" />}
         {showRightAds && <AdSlot slot="right_bottom" />}
