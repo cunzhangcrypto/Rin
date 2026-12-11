@@ -24,19 +24,6 @@ type FeedsMap = {
     [key in FeedType]: FeedsData
 }
 
-// 首页第二排固定位：复用文章卡片，右上角标注「今日推荐」
-function FeaturedFeedCard({ feed }: { feed: FeedListItem }) {
-    const { t } = useTranslation()
-    return (
-        <div className="relative">
-            <span className="absolute right-4 top-4 z-10 rounded-full bg-theme px-2.5 py-1 text-[11px] font-medium text-white shadow">
-                {t('featured_home_badge')}
-            </span>
-            <FeedCard id={String(feed.id)} {...(feed as any)} />
-        </div>
-    )
-}
-
 export function FeedsPage() {
     const { t } = useTranslation()
     const siteConfig = useSiteConfig();
@@ -113,12 +100,23 @@ export function FeedsPage() {
         })
     }, [listState, page])
 
-    // 第二排位置：列表布局插在第 2 条，双列布局插在第 3 条
-    const featuredAt = siteConfig.feedLayout === "masonry" ? 2 : 1
+    // 双列瀑布流（md 以上）与单列布局的固定位不同，需要感知视口宽度
+    const [mdUp, setMdUp] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+    useEffect(() => {
+        const mq = window.matchMedia('(min-width: 768px)')
+        const onChange = () => setMdUp(mq.matches)
+        mq.addEventListener('change', onChange)
+        return () => mq.removeEventListener('change', onChange)
+    }, [])
+
+    // 固定位位置：单列插在第 2 条；双列瀑布流插在右列第一个（第二排第一个）
     const showFeatured = featuredFeed !== null
     const listItems = showFeatured
         ? feeds[listState].data.filter((item: any) => item.id !== featuredFeed.id)
         : feeds[listState].data
+    const featuredAt = siteConfig.feedLayout === "masonry" && mdUp
+        ? Math.ceil((listItems.length + 1) / 2)
+        : 1
     return (
         <>
             <Helmet>
@@ -195,12 +193,12 @@ export function FeedsPage() {
                                 <Fragment key={id}>
                                     <FeedCard id={id} {...feed} eager={index === 0} />
                                     {showFeatured && index === featuredAt - 1 && (
-                                        <FeaturedFeedCard feed={featuredFeed} />
+                                        <FeedCard id={String(featuredFeed.id)} {...(featuredFeed as any)} />
                                     )}
                                 </Fragment>
                             ))}
                             {showFeatured && listItems.length < featuredAt && (
-                                <FeaturedFeedCard feed={featuredFeed} />
+                                <FeedCard id={String(featuredFeed.id)} {...(featuredFeed as any)} />
                             )}
                         </div>
                         <Pagination
