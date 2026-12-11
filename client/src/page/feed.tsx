@@ -21,6 +21,7 @@ import { stripImageUrlMetadata } from "../utils/image-upload";
 import { fetchTools, getToolEmoji, pickRandomTools, type ToolItem } from "../utils/tools";
 import { ArticleContent } from "../components/article-content";
 import { Reward } from "../components/reward";
+import { AdSlot } from "../components/ad-slot";
 import { BACK_TO_LIST_KEY } from "../components/feed_card";
 
 function toAbsoluteUrl(url?: string | null) {
@@ -449,9 +450,12 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
             </main>
             <div className="w-80 hidden lg:block relative">
               <div
-                className={`start-0 end-0 top-[5.5rem] sticky`}
+                className={`start-0 end-0 top-[5.5rem] sticky max-h-[calc(100vh-6.5rem)] overflow-y-auto`}
+                style={{ scrollbarWidth: "none" }}
               >
                 <TOC />
+                <AdSlot slot="article_toc_1" className="mt-4" />
+                <AdSlot slot="article_toc_2" className="mt-4" />
               </div>
             </div>
           </>

@@ -197,12 +197,12 @@ GET /api/moments/:id                # 单条详情
 | 表 | 作用 | 说明 |
 |---|---|---|
 | `ads` | 广告素材 | 一条广告本体，存原始 HTML 或图片 URL |
-| `ad_slots` | 广告位配置 | 固定 5 行：`left` / `left_bottom` / `right_top` / `right_bottom` / `inline` |
+| `ad_slots` | 广告位配置 | 固定 7 行：`left` / `left_bottom` / `right_top` / `right_bottom` / `article_toc_1` / `article_toc_2` / `inline` |
 | `ad_links` | 素材与广告位关联 | `ad_id + slot` 唯一，`sort_order` 决定顺序 |
 
 一个素材可投多个广告位；一个广告位可挂多个素材轮播。前台只渲染服务端净化后的 `html_sanitized`。
 
-### 7.2 五个广告位
+### 7.2 七个广告位
 
 | key | 后台名称 | 位置 | 每次展示 | 移动端 |
 |---|---|---|---|---|
@@ -210,6 +210,8 @@ GET /api/moments/:id                # 单条详情
 | `left_bottom` | 左侧边栏下方 | 桌面左栏 `left` 广告位下方、20 条工具上方 | 1 条 | 紧跟在 `left` 之后 |
 | `right_top` | 右侧推荐上方 | 桌面右栏「推荐阅读」上方 | 1 条 | 首页显示，排在左侧广告之后 |
 | `right_bottom` | 右侧推荐下方 | 桌面右栏「推荐阅读」下方 | 1 条 | 首页显示，排在左侧广告之后 |
+| `article_toc_1` | 文章目录下方 1 | 文章页右栏目录（TOC）下方第一个位置 | 1 条 | 仅桌面（右栏在移动端隐藏） |
+| `article_toc_2` | 文章目录下方 2 | 文章页右栏目录（TOC）下方第二个位置 | 1 条 | 仅桌面（右栏在移动端隐藏） |
 | `inline` | 文章正文 | 正文中间按段落自动插入 | `max_count` 条（1–5） | 正常显示 |
 
 桌面侧栏仅在视口 ≥1536px 出现。广告位为空 / 停用 / 无可投放素材时完全不占位。

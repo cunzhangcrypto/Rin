@@ -6,6 +6,8 @@ export const AD_SLOTS = [
   { key: "left_bottom", name: "左侧边栏下方" },
   { key: "right_top", name: "右侧推荐上方" },
   { key: "right_bottom", name: "右侧推荐下方" },
+  { key: "article_toc_1", name: "文章目录下方 1" },
+  { key: "article_toc_2", name: "文章目录下方 2" },
   { key: "inline", name: "文章正文" },
 ] as const;
 
