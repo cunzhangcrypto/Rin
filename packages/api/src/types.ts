@@ -42,7 +42,11 @@ export interface Feed {
   top?: number;
   ai_visible?: boolean;
   categories?: string;
+  featured?: number;
 }
+
+// 首页列表卡片数据（列表接口与「每日轮换推荐」共用）
+export type FeedListItem = FeedListResponse["data"][number];
 
 export interface FeedListResponse {
   size: number;
@@ -101,6 +105,7 @@ export interface CreateFeedRequest {
   recommended?: boolean;
   recommend_order?: number;
   ai_visible?: boolean;
+  featured?: boolean;
   createdAt?: string;
   categories?: string[];
   tags: string[];
@@ -116,6 +121,7 @@ export interface UpdateFeedRequest {
   recommended?: boolean;
   recommend_order?: number;
   ai_visible?: boolean;
+  featured?: boolean;
   createdAt?: string;
   categories?: string[];
   tags?: string[];

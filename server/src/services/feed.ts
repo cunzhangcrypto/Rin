@@ -49,6 +49,20 @@ async function initWPModules() {
     }
 }
 
+// 北京时区日期 key（yyyy-mm-dd），轮换按这个日期切换
+export function shanghaiTodayKey(now: Date = new Date()): string {
+    return now.toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
+}
+
+// 按天在候选列表中轮换：同一天固定同一篇，第二天切到下一篇
+export function pickDailyFeatured<T>(items: T[], dayKey: string): T | null {
+    if (items.length === 0) return null;
+    const dayIndex = Math.floor(Date.parse(`${dayKey}T00:00:00Z`) / 86400000);
+    if (!Number.isFinite(dayIndex)) return items[0];
+    const index = ((dayIndex % items.length) + items.length) % items.length;
+    return items[index];
+}
+
 // 查询一页公开/私有文章列表（不缓存），供列表接口与发布后预填复用
 async function buildFeedListData(
     db: DB,
@@ -205,6 +219,46 @@ export function FeedService(): Hono<{
         return c.json(data);
     });
 
+    // GET /feed/featured - 首页第二排固定位
+    // 勾选了「首页轮换推荐」的文章进入候选池，按北京日期每天轮换一篇，同一天固定不变
+    app.get('/featured', async (c) => {
+        const db = c.get('db');
+        const cache = c.get('cache');
+        const today = shanghaiTodayKey();
+
+        const data = await profileAsync(c, 'feed_featured', () => cache.getOrSet(`featured_${today}`, async () => {
+            const rows = await db.query.feeds.findMany({
+                where: and(eq(feeds.draft, 0), eq(feeds.listed, 1), eq(feeds.featured, 1)),
+                with: {
+                    hashtags: {
+                        columns: {},
+                        with: {
+                            hashtag: { columns: { id: true, name: true } }
+                        }
+                    },
+                    user: { columns: { id: true, username: true, avatar: true } }
+                },
+                orderBy: [asc(feeds.id)],
+            });
+
+            const picked = pickDailyFeatured(rows, today) as any;
+            if (!picked) return null;
+
+            const { content, hashtags, summary, ...other } = picked;
+            return {
+                summary: summary.length > 0 ? summary : content.length > 100 ? content.slice(0, 100) : content,
+                hashtags: hashtags.map(({ hashtag }: any) => hashtag),
+                avatar: extractImageWithMetadata(content),
+                ...other
+            };
+        }));
+
+        // 允许边缘缓存：命中后不再进入 Worker，后台改动最多延迟 10 分钟生效
+        c.header('Cache-Control', 'public, max-age=600');
+        c.header('CDN-Cache-Control', 'public, max-age=600');
+        return c.json(data ?? null);
+    });
+
     // GET /feed/categories - 首页栏目列表（含文章数）
     app.get('/categories', async (c) => {
         const db = c.get('db');
@@ -281,7 +335,7 @@ export function FeedService(): Hono<{
         const admin = c.get('admin');
         const uid = c.get('uid');
         const body = await profileAsync(c, 'feed_create_parse', () => c.req.json());
-        const { title, alias, listed, content, summary, draft, tags, recommended, ai_visible, createdAt, categories } = body;
+        const { title, alias, listed, content, summary, draft, tags, recommended, ai_visible, featured, createdAt, categories } = body;
 
         if (!admin) {
             return c.text('Permission denied', 403);
@@ -334,6 +388,7 @@ export function FeedService(): Hono<{
             listed: listed ? 1 : 0,
             draft: draft ? 1 : 0,
             recommended: recommended ? 1 : 0,
+            featured: featured ? 1 : 0,
             ai_visible: ai_visible ? 1 : 0,
             categories: serializeCategories(categories),
             createdAt: date,
@@ -555,7 +610,7 @@ export function FeedService(): Hono<{
         const uid = c.get('uid');
         const id = c.req.param('id');
         const body = await profileAsync(c, 'feed_update_parse', () => c.req.json());
-        const { title, listed, content, summary, alias, draft, top, tags, recommended, recommend_order, ai_visible, createdAt, categories } = body;
+        const { title, listed, content, summary, alias, draft, top, tags, recommended, recommend_order, ai_visible, featured, createdAt, categories } = body;
 
         const id_num = parseInt(id);
         const feed = await profileAsync(c, 'feed_update_lookup', () => db.query.feeds.findFirst({ where: eq(feeds.id, id_num) }));
@@ -599,6 +654,7 @@ export function FeedService(): Hono<{
             listed: listed === undefined ? undefined : listed ? 1 : 0,
             draft: draft === undefined ? undefined : draft ? 1 : 0,
             recommended: recommended === undefined ? undefined : recommended ? 1 : 0,
+            featured: featured === undefined ? undefined : featured ? 1 : 0,
             recommendOrder: recommend_order === undefined ? undefined : Math.max(0, Math.floor(recommend_order)),
             ai_visible: ai_visible === undefined ? undefined : ai_visible ? 1 : 0,
             categories: categories === undefined ? undefined : serializeCategories(categories),

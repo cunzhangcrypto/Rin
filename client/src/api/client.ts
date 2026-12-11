@@ -17,6 +17,7 @@ import type {
   RequestOptions,
   Feed,
   FeedListResponse,
+  FeedListItem,
   TimelineItem,
   FeedCategoryOverview,
   CategoryFeedItem,
@@ -350,6 +351,11 @@ class FeedAPI {
   // GET /api/feed/recommend
   async recommend(): Promise<ApiResponse<RecommendFeed[]>> {
     return this.http.get<RecommendFeed[]>("/api/feed/recommend");
+  }
+
+  // GET /api/feed/featured - 首页第二排固定位（多篇时每天轮换一篇）
+  async featured(): Promise<ApiResponse<FeedListItem | null>> {
+    return this.http.get<FeedListItem | null>("/api/feed/featured");
   }
 
   // GET /api/feed/categories - 首页栏目概览

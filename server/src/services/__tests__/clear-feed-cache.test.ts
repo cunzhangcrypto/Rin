@@ -21,6 +21,7 @@ describe('clearFeedCache', () => {
             'feeds_',
             'search_',
             'recommend_',
+            'featured_',
             'tags_',
             '42_previous_feed',
             '42_next_feed'

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { FeedService } from '../feed';
+import { FeedService, pickDailyFeatured } from '../feed';
 import { Hono } from "hono";
 import type { Variables } from "../../core/hono-types";
 import { setupTestApp, createTestUser, cleanupTestDB } from '../../../tests/fixtures';
@@ -464,5 +464,25 @@ describe('FeedService', () => {
 
             expect(res.status).toBe(404);
         });
+    });
+});
+
+describe('pickDailyFeatured', () => {
+    it('returns null when there is no candidate', () => {
+        expect(pickDailyFeatured([], '2026-12-11')).toBeNull();
+    });
+
+    it('keeps the same article for the same day', () => {
+        const items = [1, 2, 3];
+        expect(pickDailyFeatured(items, '2026-12-11')).toBe(pickDailyFeatured(items, '2026-12-11'));
+    });
+
+    it('rotates to the next article on the next day', () => {
+        const items = ['a', 'b', 'c'];
+        const day1 = pickDailyFeatured(items, '2026-12-11');
+        const day2 = pickDailyFeatured(items, '2026-12-12');
+        const day3 = pickDailyFeatured(items, '2026-12-13');
+        expect(new Set([day1, day2, day3]).size).toBe(3);
+        expect(pickDailyFeatured(items, '2026-12-14')).toBe(day1);
     });
 });

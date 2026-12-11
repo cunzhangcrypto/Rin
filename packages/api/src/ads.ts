@@ -3,6 +3,7 @@
 
 export const AD_SLOTS = [
   { key: "left", name: "左侧边栏" },
+  { key: "left_bottom", name: "左侧边栏下方" },
   { key: "right_top", name: "右侧推荐上方" },
   { key: "right_bottom", name: "右侧推荐下方" },
   { key: "inline", name: "文章正文" },

@@ -21,6 +21,8 @@ export const feeds = sqliteTable("feeds", {
     ai_visible: integer("ai_visible").default(0).notNull(),
     // 首页栏目（逗号分隔的 key 列表，如 "vps,ai"），为空表示不进入任何栏目
     categories: text("categories").default("").notNull(),
+    // 首页第二排固定位：勾选后进入每日轮换池，多篇时按天轮换展示
+    featured: integer("featured").default(0).notNull(),
     uid: integer("uid").references(() => users.id).notNull(),
     createdAt: created_at,
     updatedAt: updated_at,

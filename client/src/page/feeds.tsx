@@ -1,6 +1,6 @@
-import { useContext, useEffect, useRef, useState } from "react"
+import { Fragment, useContext, useEffect, useRef, useState } from "react"
 import { Helmet } from 'react-helmet'
-import type { FeedCategoryOverview } from "@rin/api"
+import type { FeedCategoryOverview, FeedListItem } from "@rin/api"
 import { Link, useSearch } from "wouter"
 import { FeedCard } from "../components/feed_card"
 import { Waiting } from "../components/loading"
@@ -24,6 +24,19 @@ type FeedsMap = {
     [key in FeedType]: FeedsData
 }
 
+// 首页第二排固定位：复用文章卡片，右上角标注「今日推荐」
+function FeaturedFeedCard({ feed }: { feed: FeedListItem }) {
+    const { t } = useTranslation()
+    return (
+        <div className="relative">
+            <span className="absolute right-4 top-4 z-10 rounded-full bg-theme px-2.5 py-1 text-[11px] font-medium text-white shadow">
+                {t('featured_home_badge')}
+            </span>
+            <FeedCard id={String(feed.id)} {...(feed as any)} />
+        </div>
+    )
+}
+
 export function FeedsPage() {
     const { t } = useTranslation()
     const siteConfig = useSiteConfig();
@@ -42,6 +55,8 @@ export function FeedsPage() {
     const ref = useRef("")
     const [hotTags, setHotTags] = useState<{ name: string; feeds: number }[]>([])
     const [categories, setCategories] = useState<FeedCategoryOverview[]>([])
+    // 首页第二排固定位：后台勾选的文章，多篇时按天轮换
+    const [featuredFeed, setFeaturedFeed] = useState<FeedListItem | null>(null)
     function fetchFeeds(type: FeedType) {
         client.feed.list({
             page: page,
@@ -86,6 +101,24 @@ export function FeedsPage() {
             if (Array.isArray(data)) setCategories(data);
         });
     }, [])
+
+    // 首页第一页加载固定轮换位文章
+    useEffect(() => {
+        if (listState !== 'normal' || page !== 1) {
+            setFeaturedFeed(null)
+            return
+        }
+        client.feed.featured().then(({ data }) => {
+            setFeaturedFeed(data ?? null)
+        })
+    }, [listState, page])
+
+    // 第二排位置：列表布局插在第 2 条，双列布局插在第 3 条
+    const featuredAt = siteConfig.feedLayout === "masonry" ? 2 : 1
+    const showFeatured = featuredFeed !== null
+    const listItems = showFeatured
+        ? feeds[listState].data.filter((item: any) => item.id !== featuredFeed.id)
+        : feeds[listState].data
     return (
         <>
             <Helmet>
@@ -158,9 +191,17 @@ export function FeedsPage() {
                     )}
                     <Waiting for={status === 'idle'}>
                         <div className={feedListClass}>
-                            {feeds[listState].data.map(({ id, ...feed }: any, index: number) => (
-                                <FeedCard key={id} id={id} {...feed} eager={index === 0} />
+                            {listItems.map(({ id, ...feed }: any, index: number) => (
+                                <Fragment key={id}>
+                                    <FeedCard id={id} {...feed} eager={index === 0} />
+                                    {showFeatured && index === featuredAt - 1 && (
+                                        <FeaturedFeedCard feed={featuredFeed} />
+                                    )}
+                                </Fragment>
                             ))}
+                            {showFeatured && listItems.length < featuredAt && (
+                                <FeaturedFeedCard feed={featuredFeed} />
+                            )}
                         </div>
                         <Pagination
                             type={listState}

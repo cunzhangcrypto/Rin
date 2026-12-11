@@ -114,6 +114,7 @@ export function Padding({ children, className, mode = 'both', showRightAds = fal
       <div className="flex flex-col gap-5 w-full">
         <ProfileCard />
         <AdSlot slot="left" />
+        <AdSlot slot="left_bottom" />
         {/* 移动端补充右侧广告位：排在左侧广告位之后 */}
         {showRightAds && <AdSlot slot="right_top" />}
         {showRightAds && <AdSlot slot="right_bottom" />}
@@ -126,6 +127,7 @@ export function Padding({ children, className, mode = 'both', showRightAds = fal
       <div className="flex flex-col gap-5 w-full">
         <ProfileCard />
         <AdSlot slot="left" />
+        <AdSlot slot="left_bottom" />
         <ToolsCard tools={dailyTools} />
       </div>
     );

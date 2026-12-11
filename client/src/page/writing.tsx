@@ -21,6 +21,7 @@ async function publish({
   alias,
   listed,
   recommended,
+  featured,
   aiVisible,
   content,
   summary,
@@ -39,6 +40,7 @@ async function publish({
   categories?: string[];
   draft: boolean;
   recommended?: boolean;
+  featured?: boolean;
   aiVisible?: boolean;
   alias?: string;
   createdAt?: Date;
@@ -57,6 +59,7 @@ async function publish({
       listed,
       draft,
       recommended,
+      featured,
       ai_visible: aiVisible,
       createdAt: createdAt?.toISOString(),
     }
@@ -86,6 +89,7 @@ async function update({
   listed,
   draft,
   recommended,
+  featured,
   aiVisible,
   createdAt,
   onCompleted,
@@ -101,6 +105,7 @@ async function update({
   categories?: string[];
   draft?: boolean;
   recommended?: boolean;
+  featured?: boolean;
   aiVisible?: boolean;
   createdAt?: Date;
   onCompleted?: () => void;
@@ -119,6 +124,7 @@ async function update({
       listed,
       draft,
       recommended,
+      featured,
       ai_visible: aiVisible,
       createdAt: createdAt?.toISOString(),
     }
@@ -149,6 +155,7 @@ export function WritingPage({ id }: { id?: number }) {
   const [draft, setDraft] = useState(false);
   const [listed, setListed] = useState(true);
   const [recommended, setRecommended] = useState(false);
+  const [featured, setFeatured] = useState(false);
   const [aiVisible, setAiVisible] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
   const [content, setContent] = cache.useCache("content", "");
@@ -175,6 +182,7 @@ export function WritingPage({ id }: { id?: number }) {
         draft,
         listed,
         recommended,
+        featured,
         aiVisible,
         createdAt,
         onCompleted: () => {
@@ -202,6 +210,7 @@ export function WritingPage({ id }: { id?: number }) {
         alias,
         listed,
         recommended,
+        featured,
         aiVisible,
         createdAt,
         onCompleted: () => {
@@ -227,6 +236,7 @@ export function WritingPage({ id }: { id?: number }) {
             setListed((data as any).listed === 1);
             setDraft((data as any).draft === 1);
             setRecommended((data as any).recommended === 1);
+            setFeatured((data as any).featured === 1);
             setAiVisible((data as any).ai_visible === 1);
             const rawCategories = (data as any).categories as string | undefined;
             if (rawCategories) {
@@ -373,6 +383,18 @@ export function WritingPage({ id }: { id?: number }) {
                 value={recommended}
                 setValue={setRecommended}
                 placeholder={t('recommended')}
+              />
+            </FlatMetaRow>
+            <FlatMetaRow
+              className="cursor-pointer rounded-none border-0 bg-transparent px-0 py-2 sm:rounded-2xl sm:border sm:bg-secondary sm:px-4 sm:py-3"
+              onClick={() => setFeatured(!featured)}
+            >
+              <p>{t('featured_home')}</p>
+              <Checkbox
+                id="featured"
+                value={featured}
+                setValue={setFeatured}
+                placeholder={t('featured_home')}
               />
             </FlatMetaRow>
             <FlatMetaRow

@@ -225,23 +225,26 @@ function AppRoute({
           content: (
             <div className="relative">
               
-              {/* 左侧精致挂件区：全站显示 */}
+              {/* 左侧精致挂件区：全站显示
+                  2xl 下正文列宽为容器 50%（左右各 mx-32=128px），左边缘 = 25% + 64px
+                  这里让侧栏右边缘距离正文 16px，随屏幕宽度自适应，不再固定偏移 */}
               <aside className="hidden 2xl:block absolute w-[240px] z-10" 
                      style={{ 
                        top: '170px', 
-                       left: 'calc(50% - 750px)' 
+                       left: 'calc(25% - 192px)' 
                      }}>
                 <div className="transform scale-95 origin-top-left">
                   <Padding mode="left" />
                 </div>
               </aside>
 
-              {/* 💡 增加：右侧挂件，仅在首页 (path === "/") 显示 */}
+              {/* 💡 增加：右侧挂件，仅在首页 (path === "/") 显示
+                  正文右边缘 = 75% - 64px，侧栏左边缘距其 16px */}
               {path === "/" && (
                 <aside className="hidden 2xl:block absolute w-[280px] z-10" 
                        style={{ 
                          top: '150px', 
-                         left: 'calc(50% + 490px)' 
+                         left: 'calc(75% - 48px)' 
                        }}>
                   <div className="transform scale-95 origin-top-left">
                     <Padding mode="right" />

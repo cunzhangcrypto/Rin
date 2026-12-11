@@ -53,6 +53,7 @@ export function createMockDB() {
             recommend_order INTEGER DEFAULT 0 NOT NULL,
             ai_visible INTEGER DEFAULT 0 NOT NULL,
             categories TEXT DEFAULT '' NOT NULL,
+            featured INTEGER DEFAULT 0 NOT NULL,
             uid INTEGER NOT NULL,
             created_at INTEGER DEFAULT (unixepoch()),
             updated_at INTEGER DEFAULT (unixepoch()),
