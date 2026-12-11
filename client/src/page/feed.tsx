@@ -445,6 +445,11 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
                 </div>
               </article>
               <AdjacentSection id={id} setError={setError} />
+              {/* 移动端：文章页右栏广告位在评论区之前显示 */}
+              <div className="lg:hidden flex flex-col gap-5">
+                <AdSlot slot="article_toc_1" className="mt-8" />
+                <AdSlot slot="article_toc_2" />
+              </div>
               {feed && <Comments id={`${feed.id}`} />}
               <div className="h-16" />
             </main>
