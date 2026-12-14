@@ -160,16 +160,20 @@ function injectCanonical(html: string, canonicalUrl: string): string {
   return withoutExisting.replace("</head>", `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n</head>`);
 }
 
+// 站点规范域名：workers.dev / apex / 预览域名的 canonical 一律指向 www，
+// 避免同一内容在不同 host 上各自 canonical 导致 Google 判为「重复网页」
+const CANONICAL_ORIGIN = "https://www.cunzhangblog.com";
+
 // 计算页面的规范 URL：首页归一化（page<=1 或无 page → /，page>1 → /?page=N），其余页面保留 pathname 去参数
-function buildCanonicalUrl(origin: string, pathname: string, url: URL): string {
+function buildCanonicalUrl(pathname: string, url: URL): string {
   if (pathname === "/") {
     const pageNum = parseInt(url.searchParams.get("page") || "", 10);
     if (Number.isFinite(pageNum) && pageNum > 1) {
-      return `${origin}/?page=${pageNum}`;
+      return `${CANONICAL_ORIGIN}/?page=${pageNum}`;
     }
-    return `${origin}/`;
+    return `${CANONICAL_ORIGIN}/`;
   }
-  return `${origin}${pathname}`;
+  return `${CANONICAL_ORIGIN}${pathname}`;
 }
 
 // 低价值动态页：内容由前端 JS 渲染，服务端返回的是相同空壳，禁止索引避免 Google 判为重复网页
@@ -296,7 +300,7 @@ async function serveInjectedSpaEntry(request: Request, env: Env): Promise<Respon
 
   // 优先返回预渲染快照（seo-render 生成的完整渲染 HTML，与浏览器结果一致）；
   // 未命中则回落实时直出
-  const canonicalUrl = buildCanonicalUrl(url.origin, pathname, url);
+  const canonicalUrl = buildCanonicalUrl(pathname, url);
   try {
     if (env.R2_BUCKET || env.S3_ENDPOINT) {
       const snapshotKey = buildSnapshotKey(env, url);
