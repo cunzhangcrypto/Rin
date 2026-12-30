@@ -503,13 +503,17 @@ async function serveInjectedSpaEntry(request: Request, env: Env): Promise<Respon
         structuredData = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 
         // 预渲染文章正文（markdown → HTML）
+        // 正文最前面补 H1 标题：不执行 JS 的爬虫（如百度）也能拿到页面主标题
+        // React 挂载后会整体替换 #root 内容，不影响前端展示
+        let articleBody = "";
         if (feed.content) {
           try {
-            bodyHtml = `<article class="prerender-article">${await markdownToHtml(feed.content)}</article>`;
+            articleBody = await markdownToHtml(feed.content);
           } catch (error) {
             console.error("[prerender-article]", error);
           }
         }
+        bodyHtml = `<article class="prerender-article"><h1>${escapeHtml(feedTitle)}</h1>${articleBody}</article>`;
       }
     } catch (error) {
       console.error("[prerender-alias]", error);
